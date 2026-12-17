@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Consilium</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f4,#0f1013);--card:light-dark(#ffffff,#1a1c21);--ink:light-dark(#16181d,#f2f3f5);--mute:light-dark(#6b7079,#9aa0aa);--line:light-dark(#e3e4e8,#2a2d34);--red:#d6202f;--red2:light-dark(#fde8ea,#3a161a);--gray:light-dark(#4a4f58,#b8bdc6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;background:var(--bg);padding:max(12px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:12px;height:48px}
+.back{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--card);transition:opacity .2s}
+.back[hidden]{display:grid;visibility:hidden}
+.bar{flex:1;height:6px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--red);border-radius:6px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.mark{width:34px;height:34px}
+.demo{font-size:13px;color:var(--mute);text-align:center;margin:10px 0 0}
+#screen{flex:1;display:flex;flex-direction:column;padding-top:8px}
+.enter{animation:enter .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes enter{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.hero{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:14px}
+.hero svg{width:min(78vw,320px);height:auto;margin:0 auto}
+.orbit{transform-origin:160px 160px;animation:spin 18s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+h1{font-size:clamp(32px,9vw,44px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(24px,6.5vw,30px);line-height:1.12;margin:6px 0 18px;font-weight:800;letter-spacing:-.01em}
+.lead{color:var(--mute);margin:0 auto;max-width:34ch}
+.note{font-size:13px;color:var(--mute);max-width:40ch;margin:0 auto}
+.cta{display:block;width:100%;min-height:56px;border-radius:16px;background:var(--red);color:#fff;font-weight:700;font-size:17px;box-shadow:0 8px 24px -10px var(--red);transition:transform .15s,opacity .2s}
+.cta:active{transform:scale(.97)}
+.cta:disabled{opacity:.4;box-shadow:none}
+.ghost{display:block;width:100%;min-height:50px;border-radius:16px;background:var(--card);font-weight:700;margin-top:10px}
+.bubble{display:flex;gap:10px;align-items:flex-start;margin:4px 0 6px}
+.bubble .mark{flex:none;margin-top:2px}
+.bubble p{margin:0;background:var(--card);padding:12px 14px;border-radius:4px 18px 18px 18px;font-size:15px;white-space:pre-line;animation:enter .4s .05s both}
+.typing{display:inline-flex;gap:4px;padding:16px 14px;background:var(--card);border-radius:4px 18px 18px 18px}
+.typing b{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:dot 1s infinite}
+.typing b:nth-child(2){animation-delay:.15s}.typing b:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+.opts{display:grid;gap:10px}
+.opt{min-height:56px;padding:12px 18px;border-radius:16px;background:var(--card);text-align:left;font-weight:600;border:2px solid transparent;transition:transform .15s,border-color .2s,background .2s;animation:enter .4s both}
+.opt:active{transform:scale(.98)}
+.opt.on{border-color:var(--red);background:var(--red2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:96px}
+.chip{min-height:44px;padding:10px 14px;border-radius:999px;background:var(--card);font-weight:600;font-size:15px;border:2px solid transparent;display:inline-flex;align-items:center;gap:8px;transition:transform .15s,border-color .2s,background .2s;animation:enter .35s both}
+.chip i{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:12px;color:#fff;transition:.2s}
+.chip.on{border-color:var(--red);background:var(--red2)}
+.chip.on i{background:var(--red);border-color:var(--red)}
+.chip:active{transform:scale(.96)}
+.dock{position:sticky;bottom:0;padding:12px 0 4px;background:linear-gradient(transparent,var(--bg) 30%)}
+</style>
+<div class="app">
+  <div class="top">
+    <button class="back" id="back" aria-label="Назад" hidden><svg width="20" height="20" viewBox="0 0 20 20"><path d="M12.5 4 6.5 10l6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="bar"><i id="bar"></i></div>
+    <svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="15" width="28" height="10" rx="3" fill="#5b616b"/><rect x="15" y="5" width="10" height="30" rx="3" fill="#d6202f"/></svg>
+  </div>
+  <main id="screen" aria-live="polite"></main>
+  <p class="demo">Демо-версия: все врачи вымышленные</p>
+</div>
+<style>
+.council{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center}
+.ring{position:relative;width:260px;height:260px}
+.ring .core{position:absolute;inset:95px;border-radius:24px;background:var(--card);display:grid;place-items:center;box-shadow:0 10px 30px -12px rgba(0,0,0,.25)}
+.ring .core svg{width:46px;height:46px;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.12)}}
+.doc{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;transition:transform 1.1s cubic-bezier(.5,0,.2,1),opacity .6s}
+.stage{font-weight:700;font-size:18px;min-height:2.6em}
+.card{background:var(--card);border-radius:24px;padding:22px 20px;box-shadow:0 18px 40px -24px rgba(0,0,0,.35);animation:enter .55s cubic-bezier(.2,.8,.2,1) both}
+.who{display:flex;gap:14px;align-items:center}
+.ava{flex:none;width:68px;height:68px;border-radius:22px;display:grid;place-items:center;font-weight:800;font-size:24px;color:#fff;background:linear-gradient(135deg,#d6202f,#8e0f1a)}
+.who h3{margin:0;font-size:21px;line-height:1.2}
+.who p{margin:2px 0 0;color:var(--mute);text-transform:none}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.facts span{background:var(--bg);border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px}
+.about{margin:12px 0 0}
+.why{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.why li{display:flex;gap:10px;align-items:flex-start;animation:enter .4s both}
+.why li::before{content:"";flex:none;width:22px;height:22px;margin-top:1px;border-radius:50%;background:var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M6 11.5l3.2 3.2L16 8' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.style{margin:16px 0 0;padding:12px 14px;border-radius:14px;background:var(--red2);font-size:15px}
+.hello{font-weight:800;font-size:15px;color:var(--red);margin:0 0 12px}
+.toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translate(-50%,140%);background:var(--ink);color:var(--bg);padding:14px 18px;border-radius:14px;font-weight:600;max-width:calc(100% - 32px);transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .2s;z-index:9;opacity:0;visibility:hidden}
+.toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
+.fine{font-size:13px;color:var(--mute);margin:14px 0 0}
+</style>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const DATA = {"complaints": [{"t": "Нарушения веса", "s": ["эндокринолог", "диетолог"], "r": "Вес — это не про силу воли: часто дело в обмене веществ и гормонах. Хорошо, что вы решили разобраться."}, {"t": "Нарушение сна", "s": ["невролог", "эндокринолог"], "r": "Понимаю. Когда не высыпаешься, всё валится из рук. Разберёмся 🌙"}, {"t": "Снижение полового влечения", "s": ["андролог", "гинеколог"], "r": "Спасибо за доверие. Это частый запрос, и с ним действительно работают."}, {"t": "Нарушение памяти", "s": ["невролог"], "r": "Хорошо, что вы обращаете на это внимание — память стоит беречь."}, {"t": "Выпадение волос", "s": ["эндокринолог", "дерматолог"], "r": "Волосы часто подсказывают, что происходит в организме. Хорошо, что вы это заметили."}, {"t": "Депрессия", "s": ["психотерапевт"], "r": "Спасибо, что сказали об этом. Это непросто, и вы правильно делаете, что ищете помощь 💛\n\nЕсли становится совсем тяжело или появляются мысли навредить себе — звоните 112, там помогут сразу."}, {"t": "Нарушение мочеиспускания", "s": ["андролог"], "r": "Это частая история, и о ней важно не молчать. Подберём специалиста."}, {"t": "Боли в суставах", "s": ["терапевт"], "r": "Когда болят суставы, каждое движение даётся труднее. Найдём того, кто поможет."}, {"t": "Боли в мышцах", "s": ["невролог", "терапевт"], "r": "Мышечная боль выматывает. Давайте разберёмся, откуда она."}, {"t": "Планирование беременности", "s": ["гинеколог"], "r": "Как здорово, что вы готовитесь заранее! 🤍"}, {"t": "Бесплодие", "s": ["гинеколог", "андролог"], "r": "Спасибо за доверие. На этом пути очень важен правильный врач рядом."}, {"t": "Повышение давления", "s": ["кардиолог"], "r": "Давление лучше держать под контролем — хорошо, что вы этим занялись."}, {"t": "Повышение холестерина", "s": ["кардиолог", "эндокринолог"], "r": "Отличный повод позаботиться о сердце и сосудах заранее."}, {"t": "Увеличение предстательной железы", "s": ["андролог"], "r": "Хорошо, что не откладываете, — это важно."}, {"t": "Эндометриоз", "s": ["гинеколог"], "r": "Понимаю, насколько это может выматывать. Найдём врача, который в этом разбирается."}, {"t": "Одышка", "s": ["кардиолог", "терапевт"], "r": "Одышку не стоит терпеть. Если она появилась внезапно и сильная — звоните 103."}, {"t": "Учащение пульса", "s": ["кардиолог"], "r": "Учащённое сердцебиение тревожит, понимаю. Давайте разберёмся."}, {"t": "Избыточная утомляемость", "s": ["эндокринолог", "терапевт"], "r": "Постоянная усталость — не норма, даже если к ней привыкаешь. Хорошо, что решили разобраться."}, {"t": "Зябкость", "s": ["эндокринолог"], "r": "Мёрзнуть, когда другим тепло, — тоже повод проверить здоровье. Хорошо, что заметили."}, {"t": "Хочу проверить здоровье (жалоб нет)", "s": ["терапевт"], "r": "Отличное решение — заботиться о здоровье, пока ничего не беспокоит 👍"}], "doctors": [{"name": "Демо Анна Сергеевна", "spec": "эндокринолог", "gender": "ж", "age": 38, "price": 25000, "duration": 60, "tests": "макс", "style": "A", "about": "Подробно разбирает анализы и объясняет каждый шаг."}, {"name": "Демо Игорь Петрович", "spec": "эндокринолог", "gender": "м", "age": 62, "price": 45000, "duration": 90, "tests": "макс", "style": "P", "about": "Профессор, обсуждает варианты лечения вместе с пациентом."}, {"name": "Демо Павел Андреевич", "spec": "андролог", "gender": "м", "age": 45, "price": 30000, "duration": 60, "tests": "мин", "style": "D", "about": "Чётко и по делу, сразу даёт понятный план."}, {"name": "Демо Олег Викторович", "spec": "андролог", "gender": "м", "age": 29, "price": 12000, "duration": 30, "tests": "мин", "style": "C", "about": "Деликатный и внимательный, с ним легко говорить о личном."}, {"name": "Демо Мария Игоревна", "spec": "гинеколог", "gender": "ж", "age": 41, "price": 20000, "duration": 60, "tests": "макс", "style": "C", "about": "Очень бережна к пациенткам, никогда не торопит."}, {"name": "Демо Ольга Николаевна", "spec": "гинеколог", "gender": "ж", "age": 56, "price": 35000, "duration": 60, "tests": "мин", "style": "D", "about": "Большой опыт ведения беременностей, ясный план."}, {"name": "Демо Дмитрий Олегович", "spec": "невролог", "gender": "м", "age": 34, "price": 15000, "duration": 60, "tests": "мин", "style": "A", "about": "Объясняет причины симптомов простыми словами."}, {"name": "Демо Елена Викторовна", "spec": "кардиолог", "gender": "ж", "age": 52, "price": 28000, "duration": 60, "tests": "макс", "style": "P", "about": "Решения по лечению принимает вместе с пациентом."}, {"name": "Демо Сергей Михайлович", "spec": "психотерапевт", "gender": "м", "age": 47, "price": 18000, "duration": 120, "tests": "мин", "style": "C", "about": "Умеет выслушать и поддержать в трудный период."}, {"name": "Демо Наталья Юрьевна", "spec": "терапевт", "gender": "ж", "age": 33, "price": 8000, "duration": 30, "tests": "мин", "style": "D", "about": "Быстро разбирается в ситуации и подскажет, куда двигаться."}, {"name": "Демо Виктор Алексеевич", "spec": "терапевт", "gender": "м", "age": 66, "price": 15000, "duration": 60, "tests": "макс", "style": "A", "about": "Полное обследование и подробный разбор результатов."}, {"name": "Демо Ирина Владимировна", "spec": "диетолог", "gender": "ж", "age": 36, "price": 10000, "duration": 60, "tests": "мин", "style": "P", "about": "Подбирает питание под образ жизни, без жёстких запретов."}, {"name": "Демо Алина Рустамовна", "spec": "дерматолог", "gender": "ж", "age": 31, "price": 9000, "duration": 30, "tests": "мин", "style": "A", "about": "Разбирается в причинах проблем с кожей и волосами."}], "questions": [{"t": "Что для вас самое важное, когда вы идёте к врачу?", "a": [["Понять, что со мной и почему", "A"], ["Чтобы меня выслушали и успокоили", "C"], ["Получить чёткий план действий", "D"], ["Вместе обсудить варианты", "P"]]}, {"t": "Какие объяснения врача вам ближе?", "a": [["Подробные, с причинами", "A"], ["Мягкие, простыми словами", "C"], ["Короткие и по делу", "D"], ["С разбором всех «за» и «против»", "P"]]}, {"t": "Когда врач назначает лечение, вам хочется…", "a": [["Понять, как оно работает", "A"], ["Чувствовать поддержку по ходу лечения", "C"], ["Получить понятный план и следовать ему", "D"], ["Участвовать в выборе лечения", "P"]]}, {"t": "Что скорее оттолкнёт вас во враче?", "a": [["Ответы без объяснений", "A"], ["Холодность и спешка", "C"], ["Долгие рассуждения без конкретики", "D"], ["«Делайте, как я сказал» без обсуждения", "P"]]}]};
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TG = window.Telegram && window.Telegram.WebApp;
+if (TG) { try { TG.ready(); TG.expand(); } catch (e) {} }
+const buzz = kind => { try { kind === 'tap' ? TG.HapticFeedback.selectionChanged() : TG.HapticFeedback.notificationOccurred('success'); } catch (e) { try { navigator.vibrate && navigator.vibrate(kind === 'tap' ? 8 : [20, 40, 20]); } catch (e2) {} } };
+const MARK = '<svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="15" width="28" height="10" rx="3" fill="#5b616b"/><rect x="15" y="5" width="10" height="30" rx="3" fill="#d6202f"/></svg>';
+const AGE = {lt30:[0,29], '30':[30,39], '40':[40,49], '50':[50,59], '60':[60,200]};
+const STYLE = {A:'врач-аналитик — спокойно и подробно объясняет, что происходит и почему', C:'врач-эмпат — тёплый, внимательный, не торопит и умеет выслушать', D:'врач-стратег — говорит чётко и сразу даёт понятный план', P:'врач-партнёр — обсуждает варианты лечения вместе с вами'};
+const STEPS = {
+  doc_age:{t:'Кто вам ближе по возрасту?', o:[['Опытный, старше 60','60'],['50–60 лет','50'],['40–50 лет','40'],['30–40 лет','30'],['Молодой, до 30','lt30'],['Мой ровесник','peer'],['Не имеет значения',null]], r:{'60':'Опыт — великая вещь 👌', lt30:'Свежий взгляд и современные подходы — понимаю.', peer:'Отличная идея: с ровесником часто проще найти общий язык.', null:'Хорошо, тогда главное, чтобы врач подходил вам по духу.'}},
+  my_age:{t:'А сколько лет вам?', o:[['До 30','lt30'],['30–40','30'],['40–50','40'],['50–60','50'],['Старше 60','60']], r:{}},
+  gender:{t:'С кем вам спокойнее говорить о здоровье?', o:[['С женщиной','ж'],['С мужчиной','м'],['Не имеет значения',null]], r:{null:'Отлично, это расширяет выбор.'}},
+  budget:{t:'На какую стоимость приёма вы рассчитываете?', o:[['До 10 000 ₽',10000],['До 20 000 ₽',20000],['До 30 000 ₽',30000],['До 40 000 ₽',40000],['До 50 000 ₽',50000],['До 60 000 ₽',60000],['До 70 000 ₽',70000],['До 80 000 ₽',80000],['До 100 000 ₽',100000],['Не имеет значения',null]], r:{null:'Хорошо, тогда покажу лучшее, без оглядки на цену.'}},
+  duration:{t:'Сколько времени готовы уделить первой встрече?', o:[['Быстро, до 30 минут',30],['Около часа',60],['Сколько нужно, до 2 часов',120]], r:{'120':'Правильно: на хорошую консультацию времени не жалко.'}},
+  tests:{t:'Признайтесь, как вы относитесь к анализам?', o:[['Сдам всё — хочу знать каждую цифру','макс'],['Только самое необходимое','мин'],['Не люблю анализы','мин']], r:{'макс':'Ценю такой подход: чем больше данных, тем точнее картина.', 'мин':'Понимаю 🙂 Учту: без лишнего.'}}
+};
+const PLAIN = ['Хорошо, учту 👌', 'Принято 👍', 'Записываю ✍️'];
+const ORDER = ['complaints','doc_age','my_age','gender','budget','duration','tests'];
+
+let st, hist = [];
+const fresh = () => ({done:[], picks:[], styles:[], say:'', ans:{}});
+const clone = o => JSON.parse(JSON.stringify(o));
+
+function next() {
+  for (const k of ORDER) {
+    if (st.done.includes(k)) continue;
+    if (k === 'my_age' && st.ans.doc_age !== 'peer') continue;
+    return k;
+  }
+  return st.styles.length < DATA.questions.length ? 'style' : null;
+}
+function progress() {
+  const total = 6 + DATA.questions.length + (st.ans.doc_age === 'peer' ? 1 : 0);
+  $('bar').style.width = Math.round(100 * (st.done.length + st.styles.length) / total) + '%';
+}
+function say(text) {
+  if (!text) return '';
+  return `<div class="bubble">${MARK}<p>${esc(text)}</p></div>`;
+}
+function go(fn) { $('screen').innerHTML = ''; const d = document.createElement('div'); d.className = 'enter'; d.style.cssText = 'display:flex;flex-direction:column;flex:1'; d.innerHTML = fn(); $('screen').append(d); window.scrollTo(0, 0); }
+
+function welcome() {
+  hist = []; st = fresh(); $('back').hidden = true; $('bar').style.width = '0';
+  const dots = [['#d6202f',0],['#5b616b',60],['#e8858c',120],['#8a9099',180],['#d6202f',240],['#5b616b',300]]
+    .map(([c, a]) => `<circle cx="${160 + 128 * Math.cos(a * Math.PI / 180)}" cy="${160 + 128 * Math.sin(a * Math.PI / 180)}" r="15" fill="${c}"/>`).join('');
+  go(() => `<div class="hero">
+    <svg viewBox="0 0 320 320" aria-hidden="true">
+      <circle cx="160" cy="160" r="128" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="2" stroke-dasharray="4 8"/>
+      <g class="orbit">${dots}</g>
+      <rect x="80" y="134" width="160" height="52" rx="14" fill="#5b616b"/><rect x="134" y="80" width="52" height="160" rx="14" fill="#d6202f"/>
+    </svg>
+    <h1>Consilium</h1>
+    <p class="lead">Хороший врач — это не только знания, но и то, как он с вами говорит. Найдём того, с кем вам будет по-настоящему комфортно.</p>
+    <button class="cta" id="start">Начать — это 2 минуты</button>
+    <p class="note">Это не диагноз и не медицинская консультация. Если сейчас сильная боль в груди, трудно дышать или резко стало хуже — звоните 103 или 112.</p>
+  </div>`);
+  $('start').onclick = () => { buzz('tap'); commit(() => {}); };
+}
+
+function commit(fn) { hist.push(clone(st)); fn(); render(); }
+function render() {
+  $('back').hidden = hist.length === 0; progress();
+  const k = next();
+  if (!k) return council();
+  if (k === 'complaints') return complaints();
+  if (k === 'style') return styleQ();
+  const s = STEPS[k];
+  const intro = k === 'budget' ? 'Ещё пара вопросов — и я познакомлю вас с вашим врачом 🙌' : '';
+  go(() => `${say(st.say)}${say(intro)}<h2>${esc(s.t)}</h2><div class="opts">${s.o.map(([t], i) => `<button class="opt" data-i="${i}" style="animation-delay:${i * 40}ms">${esc(t)}</button>`).join('')}</div>`);
+  document.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    buzz('tap'); b.classList.add('on');
+    const v = s.o[+b.dataset.i][1];
+    setTimeout(() => commit(() => {
+      st.ans[k] = v; st.done.push(k);
+      const r = s.r[String(v)];
+      st.say = r || (k === 'my_age' || Math.random() < .45 ? '' : PLAIN.filter(p => p !== st.say)[Math.floor(Math.random() * 2)]);
+    }), 220);
+  });
+}
+
+function complaints() {
+  const draw = () => {
+    const n = st.picks.length;
+    return `${say(st.say || 'Расскажите, что вас беспокоит. Можно отметить несколько пунктов.')}<h2>Что вас беспокоит?</h2>
+      <div class="chips">${DATA.complaints.map((c, i) => `<button class="chip${st.picks.includes(i) ? ' on' : ''}" data-i="${i}" aria-pressed="${st.picks.includes(i)}" style="animation-delay:${i * 18}ms"><i>✓</i>${esc(c.t)}</button>`).join('')}</div>
+      <div class="dock"><button class="cta" id="next" ${n ? '' : 'disabled'}>${n ? `Дальше · выбрано ${n}` : 'Отметьте хотя бы один пункт'}</button></div>`;
+  };
+  go(draw);
+  const bind = () => {
+    document.querySelectorAll('.chip').forEach(b => b.onclick = () => {
+      buzz('tap'); const i = +b.dataset.i;
+      st.picks = st.picks.includes(i) ? st.picks.filter(x => x !== i) : [...st.picks, i];
+      b.classList.toggle('on'); b.setAttribute('aria-pressed', st.picks.includes(i));
+      const n = st.picks.length, nb = $('next');
+      nb.disabled = !n; nb.textContent = n ? `Дальше · выбрано ${n}` : 'Отметьте хотя бы один пункт';
+    });
+    $('next').onclick = () => {
+      buzz('tap');
+      const chosen = st.picks.map(i => DATA.complaints[i]).sort((a, b) => (/112|103/.test(b.r) ? 1 : 0) - (/112|103/.test(a.r) ? 1 : 0));
+      const say1 = (chosen.find(c => c.r) || {r:'Спасибо, что поделились. Разберёмся вместе.'}).r +
+        (chosen.length > 1 ? '\n\nВсё это может быть связано между собой, поэтому важно, чтобы врач посмотрел на картину целиком.' : '');
+      commit(() => { st.say = say1; st.done.push('complaints'); });
+    };
+  };
+  bind();
+}
+
+function styleQ() {
+  const qi = st.styles.length, q = DATA.questions[qi];
+  const intro = qi === 0 ? 'И напоследок — пара вопросов о вас. Здесь нет правильных ответов, отвечайте, как чувствуете 🙂' : '';
+  go(() => `${say(st.say)}${say(intro)}<h2>${esc(q.t)}</h2><div class="opts">${q.a.map(([t], i) => `<button class="opt" data-i="${i}" style="animation-delay:${i * 40}ms">${esc(t)}</button>`).join('')}</div>`);
+  document.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    buzz('tap'); b.classList.add('on');
+    setTimeout(() => commit(() => { st.styles.push(q.a[+b.dataset.i][1]); st.say = ''; }), 220);
+  });
+}
+
+function rankStyles(s) {
+  const first = t => s.includes(t) ? s.indexOf(t) : 99, cnt = t => s.filter(x => x === t).length;
+  return ['A','C','D','P'].sort((a, b) => cnt(b) - cnt(a) || first(a) - first(b));
+}
+function match() {
+  const a = st.ans, chosen = st.picks.map(i => DATA.complaints[i]), rank = rankStyles(st.styles);
+  const ageKey = a.doc_age === 'peer' ? a.my_age : a.doc_age, rng = ageKey ? AGE[ageKey] : null;
+  const cov = d => chosen.filter(c => c.s.includes(d.spec)).map(c => c.t.toLowerCase());
+  let pool = DATA.doctors.filter(d => cov(d).length), note = '';
+  if (a.budget) {
+    const ok = pool.filter(d => d.price <= a.budget);
+    if (ok.length) pool = ok;
+    else { note = 'В выбранном бюджете подходящего специалиста нет — показываем ближайший вариант.'; pool = pool.sort((x, y) => x.price - y.price).slice(0, Math.max(1, pool.length >> 1)); }
+  }
+  const evalD = d => {
+    let sc = 5 * cov(d).length; const why = ['занимается тем, что вас беспокоит: ' + cov(d).join(', ')];
+    if (d.style === rank[0]) { sc += 6; why.push('общается так, как вам комфортно'); } else if (d.style === rank[1]) sc += 3;
+    if (a.gender && d.gender === a.gender) { sc += 4; why.push(d.gender === 'ж' ? 'врач-женщина, как вы хотели' : 'врач-мужчина, как вы хотели'); }
+    if (rng && d.age >= rng[0] && d.age <= rng[1]) { sc += 2; why.push(a.doc_age === 'peer' ? 'ваш ровесник' : 'подходящий возраст'); }
+    if (a.duration && d.duration <= a.duration) { sc += 2; why.push('приём укладывается в ваше время'); }
+    if (a.tests && d.tests === a.tests) { sc += 2; why.push(a.tests === 'мин' ? 'без лишних анализов' : 'любит подробное обследование'); }
+    if (a.budget && d.price <= a.budget) why.push('в вашем бюджете');
+    return {d, sc, why};
+  };
+  return {top: pool.map(evalD).sort((x, y) => y.sc - x.sc).slice(0, 2), style: rank[0], note};
+}
+
+const initials = n => n.split(' ').slice(1, 3).map(w => w[0]).join('');
+const price = p => p.toLocaleString('ru-RU') + ' ₽';
+
+function council() {
+  $('back').hidden = true; $('bar').style.width = '100%';
+  const res = match();
+  const cols = ['#d6202f', '#5b616b', '#e8858c', '#8a9099', '#b31826', '#6f7680', '#d6202f', '#5b616b'];
+  const docs = DATA.doctors.slice(0, 8);
+  go(() => `<div class="council"><div class="ring" id="ring">
+      ${docs.map((d, i) => { const a = i / docs.length * 2 * Math.PI; return `<div class="doc" style="background:${cols[i]};transform:translate(${Math.cos(a) * 104}px,${Math.sin(a) * 104}px)">${esc(initials(d.name))}</div>`; }).join('')}
+      <div class="core"><svg viewBox="0 0 40 40"><rect x="6" y="15" width="28" height="10" rx="3" fill="#5b616b"/><rect x="15" y="5" width="10" height="30" rx="3" fill="#d6202f"/></svg></div>
+    </div><p class="stage" id="stage">Собираю консилиум…</p></div>`);
+  const stages = ['Изучаю, что вас беспокоит…', 'Сверяю ваши пожелания с врачами клиники…', 'Ищу того, с кем вам будет комфортно…', 'Есть совпадение!'];
+  const els = [...document.querySelectorAll('.doc')];
+  let t = 0;
+  els.forEach((e, i) => setTimeout(() => { const a = i / els.length * 2 * Math.PI + 1.2; e.style.transform = `translate(${Math.cos(a) * 70}px,${Math.sin(a) * 70}px)`; }, 300));
+  stages.forEach((s, i) => setTimeout(() => { $('stage').textContent = s; }, 1000 * (i + 1)));
+  setTimeout(() => els.forEach(e => { e.style.transform = 'translate(0,0) scale(.4)'; e.style.opacity = '0'; }), 3200);
+  setTimeout(() => { buzz('ok'); result(res, 0); }, 4400);
+}
+
+function result(res, i) {
+  const {d, why} = res.top[i], other = res.top.length > 1;
+  go(() => `<div class="card">
+      <p class="hello">${i === 0 ? 'Знакомьтесь ✨' : 'Ещё один отличный вариант 🌿'}</p>
+      <div class="who"><div class="ava">${esc(initials(d.name))}</div><div><h3>${esc(d.name)}</h3><p>${esc(d.spec)}</p></div></div>
+      <div class="facts"><span>${price(d.price)}</span><span>≈ ${d.duration} мин</span><span>${d.tests === 'макс' ? 'подробное обследование' : 'минимум анализов'}</span></div>
+      <p class="about">${esc(d.about)}</p>
+      <ul class="why">${why.map((w, j) => `<li style="animation-delay:${200 + j * 120}ms">${esc(w)}</li>`).join('')}</ul>
+      ${i === 0 ? `<p class="style">Судя по ответам, вам ближе ${esc(STYLE[res.style])}.</p>` : ''}
+      ${i === 0 && res.note ? `<p class="fine">${esc(res.note)}</p>` : ''}
+    </div>
+    <div style="margin-top:16px"><button class="cta" id="book">Записаться к врачу</button>
+    ${other ? `<button class="ghost" id="alt">${i === 0 ? 'Показать другой вариант' : 'Вернуться к первому'}</button>` : ''}
+    <button class="ghost" id="again">Пройти заново</button></div>`);
+  $('book').onclick = () => toast('Это демо 🙂 Здесь будет запись к врачу');
+  if (other) $('alt').onclick = () => { buzz('tap'); result(res, i ? 0 : 1); };
+  $('again').onclick = () => { buzz('tap'); welcome(); };
+}
+
+let tt;
+function toast(text) { const e = $('toast'); e.textContent = text; e.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => e.classList.remove('show'), 2600); }
+
+$('back').onclick = () => { if (!hist.length) return; buzz('tap'); st = hist.pop(); if (!hist.length) welcome(); else render(); };
+welcome();
+}
+</script>
+</body>
+</html>
